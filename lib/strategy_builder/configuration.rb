@@ -53,7 +53,8 @@ module StrategyBuilder
                   :output_dir, :logger,
                   :parallel_instrument_max,
                   :backtest_indicator_warmup,
-                  :backtest_default_stop_price_fraction
+                  :backtest_default_stop_price_fraction,
+                  :market_data_source
 
     # Ollama Cloud (https://ollama.com/api) when STRATEGY_BUILDER_OLLAMA_CLOUD is truthy; requires OLLAMA_API_KEY.
     def ollama_cloud?
@@ -116,6 +117,8 @@ module StrategyBuilder
       @backtest_indicator_warmup = Integer(ENV.fetch("STRATEGY_BUILDER_BACKTEST_WARMUP", "50"))
       # When strategy/signal does not specify stop distance, use this fraction of last close.
       @backtest_default_stop_price_fraction = Float(ENV.fetch("STRATEGY_BUILDER_DEFAULT_STOP_FRAC", "0.01"))
+
+      @market_data_source = ENV.fetch("STRATEGY_BUILDER_MARKET_DATA_SOURCE", "auto")
 
       @output_dir = File.expand_path("output", __dir__)
       @logger = Logger.new($stdout, level: Logger::INFO)

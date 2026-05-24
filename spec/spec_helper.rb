@@ -27,6 +27,7 @@ RSpec.configure do |config|
       c.ollama_base_url = "http://127.0.0.1:11434"
       c.logger = Logger.new(File::NULL)
       c.output_dir = Dir.mktmpdir
+      c.market_data_source = "coindcx"
     end
   end
 end

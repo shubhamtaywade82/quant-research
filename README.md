@@ -78,6 +78,20 @@ ollama pull qwen3.5:4b
 # OLLAMA_BASE_URL defaults to https://ollama.com when cloud mode is on and OLLAMA_BASE_URL is unset.
 ```
 
+### Market Data Source (Binance & CoinDCX Fallback)
+
+This project integrates Binance Futures REST API as the primary source for historical candle data, falling back to CoinDCX on failures (due to regional geoblocking, network errors, etc.).
+
+You can configure the market data source behavior via the `STRATEGY_BUILDER_MARKET_DATA_SOURCE` environment variable:
+- `auto` (default): Attempts to fetch candles from Binance USD-M Futures first. If the request fails (e.g. HTTP 451 geo-block or network timeout), it logs a warning and transparently falls back to CoinDCX.
+- `binance`: Strictly uses Binance Futures API for fetching candles. If a request fails, it throws a `DataError`.
+- `coindcx`: Strictly uses CoinDCX API for fetching candles.
+
+Example configuration in `.env`:
+```bash
+STRATEGY_BUILDER_MARKET_DATA_SOURCE=auto
+```
+
 ## Usage
 
 ### Full Pipeline
