@@ -38,11 +38,28 @@ module StrategyBuilder
         full_prompt = "#{full_prompt}\n\nContext (JSON):\n#{JSON.pretty_generate(context)}"
       end
 
-      @client.generate(
-        prompt: full_prompt,
-        schema: schema.nil? ? ANY_JSON_SCHEMA : schema,
-        strict: true
-      )
+      max_attempts = 5
+      attempts = 0
+
+      begin
+        attempts += 1
+        @client.generate(
+          prompt: full_prompt,
+          schema: schema.nil? ? ANY_JSON_SCHEMA : schema,
+          strict: true
+        )
+      rescue Ollama::Error, Timeout::Error => e
+        raise e if e.is_a?(Ollama::NotFoundError)
+
+        if attempts < max_attempts
+          sleep_sec = [0.5 * (2**(attempts - 1)), 10.0].min
+          StrategyBuilder.logger.warn { "Ollama request failed (#{e.class}: #{e.message}). Retrying in #{sleep_sec}s (attempt #{attempts}/#{max_attempts})..." }
+          sleep(sleep_sec)
+          retry
+        else
+          raise e
+        end
+      end
     end
   end
 end

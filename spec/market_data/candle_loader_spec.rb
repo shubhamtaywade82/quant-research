@@ -147,14 +147,6 @@ RSpec.describe StrategyBuilder::CandleLoader do
   end
 
   describe "Binance integration and fallback" do
-    before do
-      WebMock.enable!
-    end
-
-    after do
-      WebMock.disable!
-    end
-
     it "maps B-BTC_USDT to BTCUSDT" do
       expect(loader.send(:map_to_binance_symbol, "B-BTC_USDT")).to eq("BTCUSDT")
       expect(loader.send(:map_to_binance_symbol, "BTC_USDT")).to eq("BTCUSDT")
